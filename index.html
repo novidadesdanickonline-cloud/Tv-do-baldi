@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baldi TV Mobile</title>
+    <style>
+        /* Ajuste global para telas de computadores e celulares */
+        body { 
+            background-color: #050505; 
+            color: white; 
+            font-family: Arial, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0; 
+            padding: 10px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Painel ajustado para dedos (fácil de tocar no celular) */
+        #painel { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            margin-bottom: 20px; 
+            align-items: center; 
+            width: 100%;
+            max-width: 400px;
+        }
+
+        input { 
+            padding: 15px; 
+            font-size: 18px; 
+            width: 100%; 
+            border: 2px solid #fff; 
+            background: #222; 
+            color: #fff; 
+            text-align: center; 
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+
+        button { 
+            padding: 15px 30px; 
+            font-size: 18px; 
+            cursor: pointer; 
+            background: #1e8f1e; 
+            color: #fff; 
+            border: 2px solid #fff; 
+            font-weight: bold; 
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px #0d520d;
+        }
+        
+        button:active {
+            box-shadow: none;
+            transform: translateY(4px);
+        }
+
+        /* TV Responsiva: encolhe proporcionalmente em telas pequenas */
+        #tv-box { 
+            display: none; 
+            width: 90vw; 
+            max-width: 440px; 
+            height: 65vw;
+            max-height: 340px; 
+            background: #222; 
+            border: 12px solid #444; 
+            border-radius: 15px; 
+            position: relative; 
+            box-sizing: border-box;
+        }
+
+        #tv-screen { 
+            width: 100%; 
+            height: 100%; 
+            background: #000; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            position: relative; 
+            overflow: hidden; 
+        }
+
+        /* Efeito de Estática */
+        #ruido { 
+            display: none; 
+            position: absolute; 
+            width: 100%; 
+            height: 100%; 
+            background: repeating-linear-gradient(0deg, #111, #111 2px, #333 2px, #333 4px); 
+            opacity: 0.8; 
+            animation: mve 0.1s infinite linear; 
+            z-index: 1; 
+        }
+
+        @keyframes mve { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+
+        /* Boneco do Baldi que se adapta ao tamanho da TV */
+        #baldi { 
+            display: none; 
+            flex-direction: column; 
+            align-items: center; 
+            position: relative; 
+            z-index: 2; 
+            width: 50%; 
+            height: 80%; 
+        }
+
+        .cabelo { width: 2px; height: 15px; background: #000; position: absolute; top: -12px; transform: rotate(5deg); }
+        .cabeca { width: 75px; height: 85px; background: #fcd5b4; border-radius: 50%; position: relative; border: 2px solid #000; display: flex; justify-content: space-around; align-items: center; }
+        .olho { width: 16px; height: 16px; background: #fff; border-radius: 50%; border: 2px solid #000; display: flex; align-items: center; justify-content: center; margin-top: -15px; }
+        .pupila { width: 6px; height: 6px; background: #000; border-radius: 50%; }
+        .boca { width: 30px; height: 6px; background: #800000; position: absolute; bottom: 18px; left: 21px; border: 2px solid #000; border-radius: 3px; }
+        
+        .falando { animation: mxb 0.15s infinite alternate; }
+        @keyframes mxb { 0% { height: 4px; } 100% { height: 18px; border-radius: 50%; } }
+        
+        .corpo { width: 90px; height: 100%; background: #00b050; border-radius: 20px 20px 0 0; border: 2px solid #000; margin-top: -5px; }
+
+        /* Balão de Legenda ajustado para dedão e telas móveis */
+        #speech { 
+            display: none; 
+            position: absolute; 
+            bottom: 10px; 
+            background: #fff; 
+            color: #000; 
+            padding: 8px 12px; 
+            border-radius: 5px; 
+            font-weight: bold; 
+            font-size: 14px; 
+            max-width: 85%; 
+            text-align: center; 
+            border: 3px solid #000; 
+            font-family: monospace; 
+            z-index: 10; 
+        }
+
+        .exclama { font-size: 90px; color: #ff0000; font-family: monospace; font-weight: bold; animation: flsh 0.15s infinite; z-index: 5; }
+        @keyframes flsh { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div id="painel">
+        <input type="text" id="txt" placeholder="O que o Baldi vai falar?" value="I hear every door you open!">
+        <button id="btn">INICIAR EVENTO DA TV</button>
+    </div>
+
+    <div id="tv-box">
+        <div id="tv-screen">
+            <div id="ruido"></div>
+            <div id="display"></div>
+            <div id="baldi">
+                <div class="cabelo"></div>
+                <div class="cabeca">
+                    <div class="olho"><div class="pupila"></div></div>
+                    <div class="olho"><div class="pupila"></div></div>
+                    <div class="boca" id="boca"></div>
+                </div>
+                <div class="corpo"></div>
+            </div>
+            <div id="speech"></div>
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('btn');
+        const painel = document.getElementById('painel');
+        const tvBox = document.getElementById('tv-box');
+        const display = document.getElementById('display');
+        const ruido = document.getElementById('ruido');
+        const baldi = document.getElementById('baldi');
+        const boca = document.getElementById('boca');
+        const speech = document.getElementById('speech');
+        const txt = document.getElementById('txt');
+
+        function som(tipo) {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (tipo === 'bipe') {
+                const osc = ctx.createOscillator();
+                osc.type = 'square'; osc.frequency.setValueAtTime(600, ctx.currentTime);
+                osc.connect(ctx.destination); osc.start(); setTimeout(() => osc.stop(), 500);
+            } else {
+                const bufSize = ctx.sampleRate * 0.4, buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate), data = buffer.getChannelData(0);
+                for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+                const noise = ctx.createBufferSource(); noise.buffer = buffer; noise.connect(ctx.destination); noise.start();
+            }
+        }
+
+        btn.addEventListener('click', () => {
+            const t = txt.value;
+            painel.style.display = 'none'; tvBox.style.display = 'block'; ruido.style.display = 'none'; baldi.style.display = 'none'; speech.style.display = 'none';
+            display.innerHTML = '<span class="exclama">!</span>'; som('bipe');
+            
+            setTimeout(() => {
+                display.innerHTML = ''; ruido.style.display = 'block'; som('chiado');
+                
+                setTimeout(() => {
+                    ruido.style.display = 'none'; baldi.style.display = 'flex'; speech.innerText = t; speech.style.display = 'block'; boca.classList.add('falando');
+                    
+                    const f = new SpeechSynthesisUtterance(t); 
+                    f.lang = 'en-US'; 
+                    f.pitch = 0.5; 
+                    f.rate = 0.85;
+                    
+                    window.speechSynthesis.speak(f);
+                    
+                    f.onend = () => { 
+                        boca.classList.remove('falando'); tvBox.style.display = 'none'; painel.style.display = 'flex'; 
+                    };
+                    
+                    setTimeout(() => { 
+                        boca.classList.remove('falando'); tvBox.style.display = 'none'; painel.style.display = 'flex'; 
+                    }, 4000);
+                }, 800);
+            }, 1200);
+        });
+    </script>
+</body>
+      </html>
+      
